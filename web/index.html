@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>通知行动项 · 校园通知解析系统</title>
+<style>
+:root{
+  --bg:#07080E; --panel:#101322; --panel-2:#161A2E; --line:#232842;
+  --accent:#D8FF3E; --accent-dim:rgba(216,255,62,.12);
+  --text:#F2F4FA; --muted:#8A90A8; --danger:#FF7A7A;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  min-height:100vh;font-size:14px;line-height:1.6}
+button{font-family:inherit;cursor:pointer;border:none}
+input,textarea{font-family:inherit}
+
+/* ---------- 顶栏 ---------- */
+header{display:flex;align-items:center;gap:14px;padding:18px 28px;
+  border-bottom:1px solid var(--line);background:var(--panel)}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accent);
+  color:#07080E;font-weight:900;font-size:15px;display:flex;
+  align-items:center;justify-content:center}
+header h1{font-size:17px;font-weight:700}
+header .sub{color:var(--muted);font-size:12px}
+header .tag{margin-left:auto;font-size:11px;color:var(--accent);
+  border:1px solid rgba(216,255,62,.35);border-radius:99px;padding:3px 12px}
+
+/* ---------- 布局 ---------- */
+.wrap{display:grid;grid-template-columns:360px 1fr;gap:20px;
+  padding:20px 28px;max-width:1440px;margin:0 auto;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+
+/* ---------- 左栏：导入 ---------- */
+aside{background:var(--panel);border:1px solid var(--line);
+  border-radius:14px;padding:18px;position:sticky;top:20px}
+aside h2{font-size:13px;color:var(--muted);font-weight:600;
+  letter-spacing:.08em;margin-bottom:12px}
+textarea{width:100%;height:150px;background:var(--bg);color:var(--text);
+  border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+  font-size:13px;resize:vertical}
+textarea:focus{outline:none;border-color:rgba(216,255,62,.5)}
+.hint{color:var(--muted);font-size:11px;margin:6px 0 10px}
+.btn{border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;
+  transition:opacity .15s}
+.btn:hover{opacity:.85}
+.btn-primary{width:100%;background:var(--accent);color:#07080E;font-size:14px}
+.btn-primary:disabled{opacity:.35;cursor:not-allowed}
+.btn-ghost{width:100%;background:transparent;color:var(--muted);
+  border:1px solid var(--line);margin-top:8px}
+.btn-ghost:hover{color:var(--text)}
+.divider{display:flex;align-items:center;gap:10px;color:var(--muted);
+  font-size:11px;margin:14px 0}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+label.upload{display:block;text-align:center;border:1px dashed var(--line);
+  border-radius:10px;padding:14px;color:var(--muted);font-size:12px;cursor:pointer}
+label.upload:hover{border-color:rgba(216,255,62,.5);color:var(--text)}
+#notice-list{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+.notice-row{display:flex;align-items:center;gap:8px;background:var(--panel-2);
+  border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:12px}
+.notice-row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notice-row .rm{color:var(--muted);background:none;font-size:14px;line-height:1}
+.notice-row .rm:hover{color:var(--danger)}
+.paste-count{color:var(--muted);font-size:11px}
+
+/* ---------- 右栏：结果 ---------- */
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:640px){#stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat .v{font-size:26px;font-weight:800}
+.stat .v.warn{color:var(--accent)}
+.stat .k{color:var(--muted);font-size:11px;margin-top:2px}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:18px 20px;margin-bottom:14px}
+.card.conflict{border-color:rgba(216,255,62,.55);background:linear-gradient(
+  180deg,var(--accent-dim),transparent 60%),var(--panel)}
+.conflict-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.conflict-head .ic{color:var(--accent);font-weight:800}
+.conflict-head b{color:var(--accent)}
+.conflict-date{margin-left:auto;font-size:12px;color:var(--muted)}
+.conflict-items{margin:6px 0 6px 18px;font-size:13px}
+.conflict-items li{margin:2px 0}
+.conflict-advice{color:var(--muted);font-size:12px;margin-top:6px}
+
+.item-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:4px}
+.idx{background:var(--accent);color:#07080E;font-weight:800;font-size:12px;
+  border-radius:7px;padding:1px 8px;margin-top:3px}
+.item-head h3{font-size:15px;font-weight:700;flex:1}
+.dl-badge{background:var(--accent-dim);color:var(--accent);border:1px solid
+  rgba(216,255,62,.35);border-radius:99px;padding:3px 12px;font-size:12px;
+  font-weight:600;white-space:nowrap;margin-top:2px}
+.src{color:var(--muted);font-size:11px;margin:2px 0 12px 34px}
+
+.field{margin:10px 0 0 34px}
+.field .lb{color:var(--muted);font-size:11px;letter-spacing:.06em;margin-bottom:4px}
+.field .val{font-size:13.5px}
+ul.val{list-style:none}
+ul.val li{padding:5px 0;border-bottom:1px dashed var(--line);display:flex;gap:8px}
+ul.val li:last-child{border-bottom:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;
+  padding:3px 10px;font-size:12.5px}
+.ev{background:none;color:var(--muted);border:1px solid var(--line);
+  border-radius:6px;font-size:10.5px;padding:1px 7px;flex-shrink:0;margin-top:2px}
+.ev:hover{color:var(--accent);border-color:rgba(216,255,62,.5)}
+
+/* ---------- 状态 ---------- */
+#empty{border:1px dashed var(--line);border-radius:14px;padding:56px 20px;
+  text-align:center;color:var(--muted)}
+#empty .big{font-size:15px;color:var(--text);margin-bottom:6px}
+#loading{display:none;text-align:center;color:var(--muted);padding:60px 20px}
+#loading .dot{display:inline-block;width:9px;height:9px;border-radius:50%;
+  background:var(--accent);margin:0 4px;animation:b 1s infinite}
+#loading .dot:nth-child(2){animation-delay:.15s}
+#loading .dot:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.2}40%{opacity:1}}
+#error{display:none;background:rgba(255,122,122,.08);border:1px solid
+  rgba(255,122,122,.4);border-radius:12px;color:var(--danger);
+  padding:14px 16px;margin-bottom:14px;font-size:13px}
+
+/* ---------- 原文弹窗 ---------- */
+#modal-bg{display:none;position:fixed;inset:0;background:rgba(4,5,10,.78);
+  z-index:50;align-items:center;justify-content:center;padding:24px}
+#modal-bg.open{display:flex}
+#modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  max-width:720px;width:100%;max-height:80vh;display:flex;flex-direction:column}
+#modal .m-head{display:flex;align-items:center;gap:10px;padding:14px 18px;
+  border-bottom:1px solid var(--line)}
+#modal .m-head b{font-size:14px;flex:1}
+#modal .m-head .k{color:var(--accent);font-size:11px;border:1px solid
+  rgba(216,255,62,.35);border-radius:99px;padding:2px 10px}
+#modal .close{background:none;color:var(--muted);font-size:20px;line-height:1}
+#modal .close:hover{color:var(--text)}
+#modal .m-body{padding:18px 22px;overflow:auto;white-space:pre-wrap;
+  font-size:13px;line-height:1.9;color:#C9CEE0}
+#modal mark{background:var(--accent);color:#07080E;border-radius:3px;padding:0 2px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">行</div>
+  <div>
+    <h1>通知行动项</h1>
+    <div class="sub">校园通知行动项提取与截止日期冲突检测系统</div>
+  </div>
+  <span class="tag">原型 Demo · 可用版</span>
+</header>
+
+<div class="wrap">
+
+  <!-- 接口未连通提示 -->
+  <div id="api-warn" style="display:none;grid-column:1/-1;background:rgba(255,122,122,.08);
+    border:1px solid rgba(255,122,122,.4);border-radius:12px;color:var(--danger);
+    padding:12px 16px;font-size:13px">
+    接口未连通：请先运行 <b>python app.py</b>，并在浏览器地址栏打开
+    <b>http://localhost:8321</b>（预览面板可能限制粘贴，建议改用系统浏览器；
+    也可以直接把 .txt 文件拖进本页）
+  </div>
+
+  <!-- 操作提示 -->
+  <div id="msg" style="display:none;grid-column:1/-1;background:var(--accent-dim);
+    border:1px solid rgba(216,255,62,.35);border-radius:12px;color:var(--accent);
+    padding:12px 16px;font-size:13px"></div>
+
+  <!-- 左栏：导入 -->
+  <aside>
+    <h2>导入通知</h2>
+    <textarea id="paste" placeholder="把一份通知的全文粘贴到这里…（也可把 .txt 文件直接拖进本页任意位置）"></textarea>
+    <div class="hint">粘贴后点「添加」，可连续添加多份</div>
+    <button class="btn btn-primary" id="btn-add">＋ 添加这份通知</button>
+    <div class="divider">或</div>
+    <label class="upload">
+      上传通知文件（.txt，可多选）
+      <input type="file" id="file" accept=".txt" multiple hidden>
+    </label>
+    <div id="notice-list"></div>
+    <button class="btn btn-ghost" id="btn-sample">载入示例通知（3 份）</button>
+    <button class="btn btn-ghost" id="btn-history">载入历史（数据库）</button>
+    <button class="btn btn-primary" id="btn-parse" style="margin-top:14px" disabled>开始解析 →</button>
+  </aside>
+
+  <!-- 右栏：结果 -->
+  <main>
+    <div id="stats" hidden></div>
+    <div id="error"></div>
+    <div id="loading"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div style="margin-top:10px">正在解析通知…</div></div>
+    <div id="result"></div>
+    <div id="empty">
+      <div class="big">还没有解析任何通知</div>
+      左侧粘贴或上传通知文本，也可以先「载入示例通知」体验完整流程
+    </div>
+  </main>
+</div>
+
+<!-- 原文依据弹窗 -->
+<div id="modal-bg">
+  <div id="modal">
+    <div class="m-head">
+      <b id="m-title"></b>
+      <span class="k">原文依据</span>
+      <button class="close" id="m-close">×</button>
+    </div>
+    <div class="m-body" id="m-body"></div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const state = { notices: [], result: null };
+let pasteSeq = 0;
+
+// 若页面不是由本服务直接提供（如静态预览镜像），则改走真实服务地址
+const API_BASE = /^(localhost|127\.0\.0\.1):8321$/.test(location.host)
+  ? '' : 'http://localhost:8321';
+
+const esc = s => s.replace(/[&<>"']/g,
+  c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- 导入 ---------- */
+$('#btn-add').onclick = () => {
+  const t = $('#paste').value.trim();
+  if (!t) { $('#paste').focus(); return; }
+  state.notices.push({ name: `粘贴的通知 ${++pasteSeq}`, text: t });
+  $('#paste').value = '';
+  renderNotices();
+};
+$('#file').onchange = e => {
+  addFiles(e.target.files);
+  e.target.value = '';
+};
+
+// 全页拖拽 .txt 导入（不依赖剪贴板，预览面板里也能用）
+['dragover', 'dragenter'].forEach(t =>
+  document.addEventListener(t, e => e.preventDefault()));
+document.addEventListener('drop', e => {
+  e.preventDefault();
+  if (e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+});
+
+// 启动时探测接口是否连通
+(async () => {
+  try {
+    const r = await fetch(API_BASE + '/api/samples');
+    if (!r.ok) throw 0;
+  } catch {
+    $('#api-warn').style.display = 'block';
+  }
+})();
+
+// 操作提示条（4 秒自动消失）
+let msgTimer = null;
+function showMsg(t) {
+  $('#msg').textContent = t;
+  $('#msg').style.display = 'block';
+  clearTimeout(msgTimer);
+  msgTimer = setTimeout(() => $('#msg').style.display = 'none', 4000);
+}
+
+// 载入数据库历史
+$('#btn-history').onclick = async () => {
+  try {
+    const d = await (await fetch(API_BASE + '/api/history')).json();
+    if (!d.items.length) { showMsg('数据库还没有记录，先解析一份通知吧'); return; }
+    state.result = d;
+    state.result._texts = d.items.map(it => ({ name: it.source_file, text: it.raw_text || '' }));
+    $('#empty').style.display = 'none';
+    $('#error').style.display = 'none';
+    render();
+    showMsg(`已从数据库载入 ${d.items.length} 份通知的历史记录`);
+  } catch (e) {
+    showMsg('读取历史失败：' + e.message);
+  }
+};
+$('#btn-sample').onclick = async () => {
+  const d = await (await fetch(API_BASE + '/api/samples')).json();
+  state.notices.push(...d.notices);
+  renderNotices();
+};
+function addFiles(files) {
+  [...files].filter(f => f.name.toLowerCase().endsWith('.txt')).forEach(f => {
+    const r = new FileReader();
+    r.onload = () => {
+      state.notices.push({ name: f.name, text: String(r.result) });
+      renderNotices();
+    };
+    r.readAsText(f, 'utf-8');
+  });
+}
+function renderNotices() {
+  $('#notice-list').innerHTML = state.notices.map((n, i) => `
+    <div class="notice-row">
+      <span class="nm" title="${esc(n.name)}">${esc(n.name)}</span>
+      <button class="rm" data-i="${i}" title="移除">×</button>
+    </div>`).join('');
+  $('#notice-list').querySelectorAll('.rm')
+    .forEach(b => b.onclick = () => {
+      state.notices.splice(+b.dataset.i, 1); renderNotices();
+    });
+  $('#btn-parse').disabled = !state.notices.length;
+}
+
+/* ---------- 解析 ---------- */
+$('#btn-parse').onclick = async () => {
+  $('#error').style.display = 'none';
+  $('#empty').style.display = 'none';
+  $('#loading').style.display = 'block';
+  $('#result').innerHTML = '';
+  $('#stats').hidden = true;
+  try {
+    const res = await fetch(API_BASE + '/api/extract', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ notices: state.notices.map(n => ({ name: n.name, text: n.text })) })
+    });
+    if (!res.ok) throw new Error((await res.json()).error || '解析失败');
+    state.result = await res.json();
+    // 原文弹窗的数据源：接口返回的数据库 raw_text
+    state.result._texts = state.result.items.map(it => ({ name: it.source_file, text: it.raw_text || '' }));
+    render();
+    showMsg(`已解析 ${state.result.items.length} 份通知并存入数据库（notice.db）`);
+  } catch (err) {
+    $('#error').textContent = '解析出错：' + err.message;
+    $('#error').style.display = 'block';
+    $('#empty').style.display = 'block';
+  } finally {
+    $('#loading').style.display = 'none';
+  }
+};
+
+/* ---------- 渲染 ---------- */
+function render() {
+  const { items, conflicts } = state.result;
+
+  // 统计条
+  const dls = items.map(i => i.deadline && i.deadline.value).filter(Boolean).sort();
+  $('#stats').innerHTML = `
+    <div class="stat"><div class="v">${items.length}</div><div class="k">已解析通知</div></div>
+    <div class="stat"><div class="v">${items.filter(i => i.tasks.length).length}</div><div class="k">提取到行动项</div></div>
+    <div class="stat"><div class="v">${dls.length}</div><div class="k">识别出截止时间</div></div>
+    <div class="stat"><div class="v warn">${conflicts.length}</div><div class="k">时间冲突</div></div>`;
+  $('#stats').hidden = false;
+
+  // 冲突卡片
+  let html = conflicts.map(c => `
+    <div class="card conflict">
+      <div class="conflict-head">
+        <span class="ic">⚠</span><b>${c.type}</b>
+        <span class="conflict-date">${esc(c.date)}</span>
+      </div>
+      <ul class="conflict-items">${c.items.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+      <div class="conflict-advice">建议：${esc(c.advice)}</div>
+    </div>`).join('');
+
+  // 通知卡片
+  html += items.map((it, i) => {
+    const evBtn = f => f && f.evidences && f.evidences.length
+      ? `<button class="ev" onclick="showEv(${i}, ${escAttr(JSON.stringify(f.evidences[0]))})">原文</button>` : '';
+    const taskLi = it.tasks.map(t =>
+      `<li><span>${esc(t.value)}</span>${evBtn(t)}</li>`).join('');
+    const prereqLi = it.prerequisites.map(p =>
+      `<li><span>${esc(p.value)}</span>${evBtn(p)}</li>`).join('');
+    const matChips = it.materials.map(m =>
+      `<span class="chip">${esc(m.value)}${it.materials.length === 1 ? '' : ''}</span>`).join('');
+    const entryChips = it.entry_points.map(e =>
+      `<span class="chip">${esc(e.value)}</span>`).join('');
+    return `
+    <div class="card">
+      <div class="item-head">
+        <span class="idx">${i + 1}</span>
+        <h3>${esc(it.title)}</h3>
+        ${it.deadline ? `<span class="dl-badge">截止 ${esc(it.deadline.value)}</span>` : ''}
+      </div>
+      <div class="src">来源：${esc(it.source_file)}</div>
+      ${it.audience.length ? `
+        <div class="field"><div class="lb">适用对象</div>
+          <div class="val" style="display:flex;gap:8px">
+            <span>${esc(it.audience[0].value)}</span>${evBtn(it.audience[0])}
+          </div></div>` : ''}
+      ${it.deadline ? `
+        <div class="field"><div class="lb">截止时间</div>
+          <div class="val" style="display:flex;gap:8px">
+            <span>${esc(it.deadline.value)}</span>${evBtn(it.deadline)}
+          </div></div>` : ''}
+      ${it.tasks.length ? `
+        <div class="field"><div class="lb">需要完成的任务</div>
+          <ul class="val">${taskLi}</ul></div>` : ''}
+      ${it.materials.length ? `
+        <div class="field"><div class="lb">所需材料</div>
+          <div class="chips">${matChips}
+            <button class="ev" onclick="showEv(${i}, ${escAttr(JSON.stringify(it.materials[0].evidences[0]))})">原文</button>
+          </div></div>` : ''}
+      ${it.prerequisites.length ? `
+        <div class="field"><div class="lb">前置条件</div>
+          <ul class="val">${prereqLi}</ul></div>` : ''}
+      ${it.entry_points.length ? `
+        <div class="field"><div class="lb">办理入口</div>
+          <div class="chips">${entryChips}</div></div>` : ''}
+    </div>`;
+  }).join('');
+
+  $('#result').innerHTML = html || '<div id="empty"><div class="big">没有解析出结果</div></div>';
+}
+const escAttr = s => esc(s).replace(/'/g, '&#39;');
+
+/* ---------- 原文依据弹窗 ---------- */
+window.showEv = (itemIdx, ev) => {
+  const n = state.result._texts[itemIdx];
+  if (!n || !ev) return;
+  const text = n.text;
+  let s = Math.max(0, ev.span_start), e = Math.min(text.length, ev.span_end);
+  $('#m-title').textContent = n.name;
+  $('#m-body').innerHTML =
+    esc(text.slice(0, s)) +
+    '<mark>' + esc(text.slice(s, e)) + '</mark>' +
+    esc(text.slice(e));
+  $('#modal-bg').classList.add('open');
+  const mark = $('#m-body mark');
+  if (mark) mark.scrollIntoView({ block: 'center' });
+};
+$('#m-close').onclick = $('#modal-bg').onclick = e => {
+  if (e.target === $('#modal-bg') || e.target === $('#m-close'))
+    $('#modal-bg').classList.remove('open');
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') $('#modal-bg').classList.remove('open');
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# Python 运行时产物
+__pycache__/
+*.pyc
+*.pyo
+
+# 数据库文件（每次运行会重新生成，不进仓库）
+*.db
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 工具目录（项目记忆，不属于代码）
+.workbuddy/

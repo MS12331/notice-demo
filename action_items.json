@@ -1,0 +1,372 @@
+{
+  "generated_at": "2026-11-03T19:50:30",
+  "action_items": [
+    {
+      "source_file": "01-三创赛校内选拔赛.txt",
+      "title": "关于举办第十三届全国大学生电子商务“三创赛”校内选拔赛的通知",
+      "audience": [
+        {
+          "value": "全体在校本科生",
+          "evidences": [
+            {
+              "quote": "本次比赛面向全体在校本科生，鼓励跨专业组队，每队3至5人",
+              "span_start": 96,
+              "span_end": 124
+            }
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "value": "参赛团队须于2026年11月15日17:00前登录竞赛管理系统（https://js.bupt.edu.cn）完成报名，并将《项目计划书》电子版提交至邮箱 ChuangXin@bupt.edu.cn，邮件主题注明“三创赛+队名”",
+          "evidences": [
+            {
+              "quote": "参赛团队须于2026年11月15日17:00前登录竞赛管理系统（https://js.bupt.edu.cn）完成报名，并将《项目计划书》电子版提交至邮箱 ChuangXin@bupt.edu.cn，邮件主题注明“三创赛+队名”",
+              "span_start": 127,
+              "span_end": 241
+            }
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "value": "商业计划书",
+          "evidences": [
+            {
+              "quote": "参赛作品需包含商业计划书与路演PPT",
+              "span_start": 244,
+              "span_end": 262
+            },
+            {
+              "quote": "参赛作品需包含商业计划书与路演PPT",
+              "span_start": 244,
+              "span_end": 262
+            }
+          ]
+        },
+        {
+          "value": "项目计划书",
+          "evidences": [
+            {
+              "quote": "参赛团队须于2026年11月15日17:00前登录竞赛管理系统（https://js.bupt.edu.cn）完成报名，并将《项目计划书》电子版提交至邮箱 ChuangXin@bupt.edu.cn，邮件主题注明“三创赛+队名”",
+              "span_start": 127,
+              "span_end": 241
+            }
+          ]
+        },
+        {
+          "value": "路演PPT",
+          "evidences": [
+            {
+              "quote": "参赛作品需包含商业计划书与路演PPT",
+              "span_start": 244,
+              "span_end": 262
+            }
+          ]
+        }
+      ],
+      "deadline": {
+        "value": "2026-11-15 17:00",
+        "evidences": [
+          {
+            "quote": "参赛团队须于2026年11月15日17:00前登录竞赛管理系统（https://js.bupt.edu.cn）完成报名，并将《项目计划书》电子版提交至邮箱 ChuangXin@bupt.edu.cn，邮件主题注明“三创赛+队名”",
+            "span_start": 127,
+            "span_end": 241
+          }
+        ]
+      },
+      "prerequisites": [
+        {
+          "value": "未在竞赛管理系统完成报名的团队不得提交材料",
+          "evidences": [
+            {
+              "quote": "未在竞赛管理系统完成报名的团队不得提交材料",
+              "span_start": 263,
+              "span_end": 284
+            }
+          ]
+        }
+      ],
+      "entry_points": [
+        {
+          "value": "https://js.bupt.edu.cn",
+          "evidences": [
+            {
+              "quote": "参赛团队须于2026年11月15日17:00前登录竞赛管理系统（https://js.bupt.edu.cn）完成报名，并将《项目计划书》电子版提交至邮箱 ChuangXin@bupt.edu.cn，邮件主题注明“三创赛+队名”",
+              "span_start": 127,
+              "span_end": 241
+            }
+          ]
+        },
+        {
+          "value": "ChuangXin@bupt.edu.cn",
+          "evidences": [
+            {
+              "quote": "参赛团队须于2026年11月15日17:00前登录竞赛管理系统（https://js.bupt.edu.cn）完成报名，并将《项目计划书》电子版提交至邮箱 ChuangXin@bupt.edu.cn，邮件主题注明“三创赛+队名”",
+              "span_start": 127,
+              "span_end": 241
+            }
+          ]
+        },
+        {
+          "value": "教三楼812室",
+          "evidences": [
+            {
+              "quote": "联系人：王老师，办公地点：教三楼812室",
+              "span_start": 287,
+              "span_end": 307
+            }
+          ]
+        },
+        {
+          "value": "竞赛管理系统",
+          "evidences": [
+            {
+              "quote": "参赛团队须于2026年11月15日17:00前登录竞赛管理系统（https://js.bupt.edu.cn）完成报名，并将《项目计划书》电子版提交至邮箱 ChuangXin@bupt.edu.cn，邮件主题注明“三创赛+队名”",
+              "span_start": 127,
+              "span_end": 241
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source_file": "02-大创项目申报.txt",
+      "title": "关于开展2026年大学生创新创业训练计划项目申报工作的通知",
+      "audience": [
+        {
+          "value": "全校全日制本科生",
+          "evidences": [
+            {
+              "quote": "申报对象为全校全日制本科生，每人限主持1个项目",
+              "span_start": 63,
+              "span_end": 86
+            }
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "value": "申请人须先获得指导教师签字同意，填写《大学生创新创业训练计划项目申报表》，经所在学院审核盖章后，于2026年11月15日前将纸质版一式两份报送至教务处实践教学科（行政楼205），电子版发送至 cxcy@bupt.edu.cn",
+          "evidences": [
+            {
+              "quote": "申请人须先获得指导教师签字同意，填写《大学生创新创业训练计划项目申报表》，经所在学院审核盖章后，于2026年11月15日前将纸质版一式两份报送至教务处实践教学科（行政楼205），电子版发送至 cxcy@bupt.edu.cn",
+              "span_start": 89,
+              "span_end": 201
+            }
+          ]
+        },
+        {
+          "value": "申报项目需附项目研究方案及经费预算说明",
+          "evidences": [
+            {
+              "quote": "申报项目需附项目研究方案及经费预算说明",
+              "span_start": 204,
+              "span_end": 223
+            }
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "value": "大学生创新创业训练计划项目申报表",
+          "evidences": [
+            {
+              "quote": "申请人须先获得指导教师签字同意，填写《大学生创新创业训练计划项目申报表》，经所在学院审核盖章后，于2026年11月15日前将纸质版一式两份报送至教务处实践教学科（行政楼205），电子版发送至 cxcy@bupt.edu.cn",
+              "span_start": 89,
+              "span_end": 201
+            }
+          ]
+        },
+        {
+          "value": "项目研究方案",
+          "evidences": [
+            {
+              "quote": "申报项目需附项目研究方案及经费预算说明",
+              "span_start": 204,
+              "span_end": 223
+            }
+          ]
+        },
+        {
+          "value": "经费预算说明",
+          "evidences": [
+            {
+              "quote": "申报项目需附项目研究方案及经费预算说明",
+              "span_start": 204,
+              "span_end": 223
+            }
+          ]
+        }
+      ],
+      "deadline": {
+        "value": "2026-11-15 23:59",
+        "evidences": [
+          {
+            "quote": "申请人须先获得指导教师签字同意，填写《大学生创新创业训练计划项目申报表》，经所在学院审核盖章后，于2026年11月15日前将纸质版一式两份报送至教务处实践教学科（行政楼205），电子版发送至 cxcy@bupt.edu.cn",
+            "span_start": 89,
+            "span_end": 201
+          }
+        ]
+      },
+      "prerequisites": [
+        {
+          "value": "申报对象为全校全日制本科生，每人限主持1个项目",
+          "evidences": [
+            {
+              "quote": "申报对象为全校全日制本科生，每人限主持1个项目",
+              "span_start": 63,
+              "span_end": 86
+            }
+          ]
+        },
+        {
+          "value": "申请人须先获得指导教师签字同意，填写《大学生创新创业训练计划项目申报表》，经所在学院审核盖章后，于2026年11月15日前将纸质版一式两份报送至教务处实践教学科（行政楼205），电子版发送至 cxcy@bupt.edu.cn",
+          "evidences": [
+            {
+              "quote": "申请人须先获得指导教师签字同意，填写《大学生创新创业训练计划项目申报表》，经所在学院审核盖章后，于2026年11月15日前将纸质版一式两份报送至教务处实践教学科（行政楼205），电子版发送至 cxcy@bupt.edu.cn",
+              "span_start": 89,
+              "span_end": 201
+            }
+          ]
+        },
+        {
+          "value": "逾期不再受理，视为放弃申报资格",
+          "evidences": [
+            {
+              "quote": "逾期不再受理，视为放弃申报资格",
+              "span_start": 224,
+              "span_end": 239
+            }
+          ]
+        }
+      ],
+      "entry_points": [
+        {
+          "value": "cxcy@bupt.edu.cn",
+          "evidences": [
+            {
+              "quote": "申请人须先获得指导教师签字同意，填写《大学生创新创业训练计划项目申报表》，经所在学院审核盖章后，于2026年11月15日前将纸质版一式两份报送至教务处实践教学科（行政楼205），电子版发送至 cxcy@bupt.edu.cn",
+              "span_start": 89,
+              "span_end": 201
+            }
+          ]
+        },
+        {
+          "value": "教务处实践教学科（行政楼205）",
+          "evidences": [
+            {
+              "quote": "申请人须先获得指导教师签字同意，填写《大学生创新创业训练计划项目申报表》，经所在学院审核盖章后，于2026年11月15日前将纸质版一式两份报送至教务处实践教学科（行政楼205），电子版发送至 cxcy@bupt.edu.cn",
+              "span_start": 89,
+              "span_end": 201
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source_file": "03-AI前沿系列培训.txt",
+      "title": "关于举办“人工智能前沿技术”系列培训（第一期）的通知",
+      "audience": [
+        {
+          "value": "全体在校学生",
+          "evidences": [
+            {
+              "quote": "为提升学生人工智能实践能力，现面向全体在校学生举办“人工智能前沿技术”系列培训第一期",
+              "span_start": 28,
+              "span_end": 70
+            }
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "value": "培训共4次课，需先完成线上报名方可参加",
+          "evidences": [
+            {
+              "quote": "培训共4次课，需先完成线上报名方可参加",
+              "span_start": 71,
+              "span_end": 90
+            }
+          ]
+        },
+        {
+          "value": "请于2026年11月20日12:00前登录学习平台（https://learn.bupt.edu.cn）完成报名，报名时需填写学院、学号及联系方式",
+          "evidences": [
+            {
+              "quote": "请于2026年11月20日12:00前登录学习平台（https://learn.bupt.edu.cn）完成报名，报名时需填写学院、学号及联系方式",
+              "span_start": 93,
+              "span_end": 166
+            }
+          ]
+        }
+      ],
+      "materials": [],
+      "deadline": {
+        "value": "2026-11-20 12:00",
+        "evidences": [
+          {
+            "quote": "请于2026年11月20日12:00前登录学习平台（https://learn.bupt.edu.cn）完成报名，报名时需填写学院、学号及联系方式",
+            "span_start": 93,
+            "span_end": 166
+          }
+        ]
+      },
+      "prerequisites": [
+        {
+          "value": "培训共4次课，需先完成线上报名方可参加",
+          "evidences": [
+            {
+              "quote": "培训共4次课，需先完成线上报名方可参加",
+              "span_start": 71,
+              "span_end": 90
+            }
+          ]
+        }
+      ],
+      "entry_points": [
+        {
+          "value": "https://learn.bupt.edu.cn",
+          "evidences": [
+            {
+              "quote": "请于2026年11月20日12:00前登录学习平台（https://learn.bupt.edu.cn）完成报名，报名时需填写学院、学号及联系方式",
+              "span_start": 93,
+              "span_end": 166
+            }
+          ]
+        },
+        {
+          "value": "西土城校区教四楼报告厅",
+          "evidences": [
+            {
+              "quote": "培训地点：西土城校区教四楼报告厅",
+              "span_start": 169,
+              "span_end": 185
+            }
+          ]
+        },
+        {
+          "value": "学习平台",
+          "evidences": [
+            {
+              "quote": "请于2026年11月20日12:00前登录学习平台（https://learn.bupt.edu.cn）完成报名，报名时需填写学院、学号及联系方式",
+              "span_start": 93,
+              "span_end": 166
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "type": "同日截止",
+      "date": "2026-11-15",
+      "items": [
+        "关于举办第十三届全国大学生电子商务“三创赛”校内选拔赛的通知",
+        "关于开展2026年大学生创新创业训练计划项目申报工作的通知"
+      ],
+      "advice": "同一天有多个任务截止，注意材料准备顺序与时间分配"
+    }
+  ]
+}
