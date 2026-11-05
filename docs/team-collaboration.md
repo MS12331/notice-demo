@@ -51,6 +51,16 @@
    - 勾 **Require a pull request before merging**
    - 勾 **Require approvals**，数量填 `1`
    - 这样谁都推不了 main，必须走 PR —— 这是防止互相覆盖的唯一硬保障
+
+   > ⚠️ **注意套餐限制**：GitHub 免费账号的**私有仓库不支持分支保护**（该功能只对公开仓库免费开放）。
+   > 如果找不到「添加规则」按钮或提示升级，有三个办法：
+   > 1. 把仓库改成 **Public**：Settings → 拉到底 Danger Zone → Change visibility
+   >    （比赛代码不是机密，公开后还能当作品链接写进报名材料）
+   > 2. 申请 **GitHub Student Developer Pack**（education.github.com/pack，学生认证免费），
+   >    通过后账号升级为 Pro，私有仓库也能开分支保护，还附赠 Copilot 等权益
+   > 3. 都不做，靠**约定**：只允许推自己的 `feature/*` 分支，main 只接受 PR
+   >    （能跑，但纯靠自觉，不适合长期）
+
 4. **开看板**：Projects → New project → Board 模板，列设四栏：
    `待办 / 进行中 / 等 review / 已完成`
    每张卡就是一个 Issue，写清"谁做、做什么、什么算完成"
