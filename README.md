@@ -1,9 +1,9 @@
 # 校园通知行动项提取 · 最小可跑 Demo
 
 > **仓库地址**
-> Gitee（主仓库，国内直连，私有仓库需成员权限）：https://gitee.com/ms12331/notice-demo
-> GitHub（镜像预留，当前未开放访问，请勿作为克隆地址）
-> 团队成员与审核老师请从 Gitee 克隆；上手步骤见 `docs/onboarding.md`。
+> Gitee（主仓库，国内直连，公开）：https://gitee.com/ms12331/notice-demo
+> GitHub（公开镜像，内容与 Gitee main 同步）：https://github.com/MS12331/notice-demo
+> 两个仓库均可匿名查看/克隆；上手步骤见 `docs/onboarding.md`。
 
 一句话：**吃进通知文本 → 吐出七字段结构化结果 + 截止冲突，每条结果都带原文依据。**
 
