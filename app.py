@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 """
-app.py — 本地 Web 服务（零依赖，Python 标准库）
+app.py — Web 服务（零依赖，Python 标准库）
 ================================================
 
 用法：python app.py [端口]     # 默认 8000
 然后浏览器打开 http://localhost:8000
+
+部署：平台注入 PORT 环境变量时自动绑定 0.0.0.0 并监听该端口（公网部署要求）。
 
 职责（系统整合的最小闭环）：
   GET  /              → 前端页面 web/index.html
@@ -20,6 +22,7 @@ app.py — 本地 Web 服务（零依赖，Python 标准库）
 """
 
 import json
+import os
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -64,8 +67,12 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = urlparse(self.path).path
         if path in ("/", "/index.html"):
-            self._send(200, (WEB_DIR / "index.html").read_bytes(),
-                       "text/html; charset=utf-8")
+            page = WEB_DIR / "index.html"
+            # 页面可能被改名/误删：给明确错误，而不是抛 FileNotFoundError 堆栈
+            if not page.is_file():
+                self._send_json(500, {"error": "前端页面 web/index.html 缺失，请恢复该文件"})
+                return
+            self._send(200, page.read_bytes(), "text/html; charset=utf-8")
         elif path == "/api/samples":
             notices = [
                 {"name": p.name, "text": p.read_text(encoding="utf-8")}
@@ -119,15 +126,67 @@ class Handler(BaseHTTPRequestHandler):
         pass  # 安静模式，不刷屏
 
 
+# ---------- 启动兜底（路径与端口异常处理） ----------
+
+# 端口被占用时的候选端口：先试用户指定的，再依次试这些
+FALLBACK_PORTS = (8321, 8322, 8323)
+
+
+def create_server(preferred_port=8000, host="127.0.0.1", fallback_ports=FALLBACK_PORTS):
+    """创建服务，端口被占用时自动换下一个。
+
+    返回 (server, port)；所有候选端口都被占用时返回 (None, None)。
+    捕获 OSError（端口占用的实际异常类型），这是学习路线的练习要求。
+    部署时传 fallback_ports=()，只用平台注入的 PORT，避免换到未暴露的端口。
+    """
+    for port in (preferred_port,) + tuple(
+            p for p in fallback_ports if p != preferred_port):
+        try:
+            server = ThreadingHTTPServer((host, port), Handler)
+            # 用实际绑定端口：port=0 时由系统分配，返回值才是真端口
+            return server, server.server_address[1]
+        except OSError:
+            print(f"端口 {port} 已被占用，尝试下一个…")
+    return None, None
+
+
+def check_page():
+    """检查前端页面是否就位，缺失时返回 False（不抛异常）。"""
+    return (WEB_DIR / "index.html").is_file()
+
+
 def main():
-    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    print(f"校园通知行动项系统已启动: http://localhost:{port}")
+    # 启动前先检查页面文件：缺失给人话，不让它带着坏状态启动
+    if not check_page():
+        print(f"错误：找不到前端页面 {WEB_DIR / 'index.html'}")
+        print("请把 web 文件夹放回项目目录（可能是改名或误删了），再重新运行。")
+        return
+
+    # 部署平台（如 WorkBuddy Sites）注入 PORT 并要求绑定 0.0.0.0 才能外网访问
+    deploy_port = os.environ.get("PORT")
+    if deploy_port:
+        host = "0.0.0.0"
+        preferred = int(deploy_port)
+        fallbacks = ()  # 平台只暴露 PORT 一个端口，不能换到别的
+    else:
+        host = "127.0.0.1"
+        preferred = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
+        fallbacks = FALLBACK_PORTS
+
+    server, port = create_server(preferred, host, fallbacks)
+    if server is None:
+        print(f"错误：端口 {preferred} 及备选端口 {list(fallbacks)} 都被占用。")
+        print("请关掉占用端口的程序，或换个端口：python app.py 9000")
+        return
+
+    print(f"校园通知行动项系统已启动: http://{host}:{port}")
     print("按 Ctrl+C 停止")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         print("\n已停止")
+    finally:
+        server.server_close()
 
 
 if __name__ == "__main__":

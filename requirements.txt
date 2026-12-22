@@ -1,0 +1,5 @@
+# notice-demo 网页版：零第三方依赖，仅用 Python 标准库（http.server / sqlite3 / re 等）。
+# 本文件保留是为了让部署平台识别为 Python 项目；pip install -r requirements.txt 无需安装任何包。
+#
+# 可选的标注台（不参与网页版部署，内部使用时再装）：
+#   streamlit>=1.30

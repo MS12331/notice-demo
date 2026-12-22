@@ -157,7 +157,7 @@ ul.val li:last-child{border-bottom:none}
     border:1px solid rgba(255,122,122,.4);border-radius:12px;color:var(--danger);
     padding:12px 16px;font-size:13px">
     接口未连通：请先运行 <b>python app.py</b>，并在浏览器地址栏打开
-    <b>http://localhost:8321</b>（预览面板可能限制粘贴，建议改用系统浏览器；
+    <b id="api-warn-url">http://localhost:8000</b>（预览面板可能限制粘贴，建议改用系统浏览器；
     也可以直接把 .txt 文件拖进本页）
   </div>
 
@@ -213,9 +213,11 @@ const $ = s => document.querySelector(s);
 const state = { notices: [], result: null };
 let pasteSeq = 0;
 
-// 若页面不是由本服务直接提供（如静态预览镜像），则改走真实服务地址
-const API_BASE = /^(localhost|127\.0\.0\.1):8321$/.test(location.host)
-  ? '' : 'http://localhost:8321';
+// 接口地址：页面由 HTTP(S) 服务提供时一律走同源（本地 localhost 与公网部署域名都适用）。
+// 只有把本文件当 file:// 静态打开时才回退到本地服务，避免公网域名下误连访问者自己的电脑。
+const API_PORT = location.port || '8000';
+const API_BASE = /^https?:$/.test(location.protocol)
+  ? '' : `http://localhost:${API_PORT}`;
 
 const esc = s => s.replace(/[&<>"']/g,
   c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -247,6 +249,8 @@ document.addEventListener('drop', e => {
     const r = await fetch(API_BASE + '/api/samples');
     if (!r.ok) throw 0;
   } catch {
+    const url = $('#api-warn-url');
+    if (url) url.textContent = `http://localhost:${API_PORT}`;
     $('#api-warn').style.display = 'block';
   }
 })();

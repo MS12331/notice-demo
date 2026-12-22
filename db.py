@@ -34,8 +34,12 @@ def get_conn(db_path=None):
 
 
 def init_db(conn):
-    """执行建表脚本（IF NOT EXISTS，重复执行安全）"""
+    """执行建表脚本（IF NOT EXISTS，重复执行安全），并兼容旧库结构"""
     conn.executescript((BASE / "schema.sql").read_text(encoding="utf-8"))
+    # 旧版 notice.db 的 evidence 表没有 item_index 列，幂等补齐
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(evidence)")}
+    if "item_index" not in cols:
+        conn.execute("ALTER TABLE evidence ADD COLUMN item_index INTEGER NOT NULL DEFAULT 0")
     conn.commit()
 
 
@@ -96,13 +100,13 @@ def save_items(conn, notices, items):
                 (first, p["value"]),
             )
 
-        # 原文依据：任务挂在各自行动项，其余挂首条
-        def save_evidence(item_id, field, fdict):
+        # 原文依据：按 (field, item_index) 精确对应每条结果，支持逐条回跳高亮
+        def save_evidence(item_id, field, fdict, index=0):
             for ev in fdict.get("evidences", []):
                 conn.execute(
-                    "INSERT INTO evidence(action_item_id, field, quote, span_start, span_end)"
-                    " VALUES (?,?,?,?,?)",
-                    (item_id, field, ev["quote"], ev["span_start"], ev["span_end"]),
+                    "INSERT INTO evidence(action_item_id, field, item_index, quote, span_start, span_end)"
+                    " VALUES (?,?,?,?,?,?)",
+                    (item_id, field, index, ev["quote"], ev["span_start"], ev["span_end"]),
                 )
 
         if it["audience"]:
@@ -112,9 +116,12 @@ def save_items(conn, notices, items):
         if it["tasks"]:
             for t, iid in zip(it["tasks"], item_ids):
                 save_evidence(iid, "task", t)
-        if it["materials"]:
-            save_evidence(first, "materials", it["materials"][0])
+        for i, m in enumerate(it["materials"]):
+            save_evidence(first, "materials", m, i)
+        for i, p in enumerate(it["prerequisites"]):
+            save_evidence(first, "prerequisite", p, i)
         if it["entry_points"]:
+            # action_item.entry_point 为单列，仅保留首条入口及其依据
             save_evidence(first, "entry_point", it["entry_points"][0])
 
     conn.commit()
@@ -139,20 +146,20 @@ def load_items(conn, notice_ids=None):
         ).fetchall()
         first = rows[0]
 
-        # 依据按 (action_item_id, field) 分组
+        # 依据按 (action_item_id, field, item_index) 分组，逐条精确对应
         evs = {}
         ev_rows = conn.execute(
-            "SELECT action_item_id, field, quote, span_start, span_end FROM evidence"
+            "SELECT action_item_id, field, item_index, quote, span_start, span_end FROM evidence"
             " WHERE action_item_id IN (%s)" % ",".join("?" * len(rows)),
             [r["id"] for r in rows],
         ).fetchall()
         for r in ev_rows:
-            evs.setdefault((r["action_item_id"], r["field"]), []).append(
+            evs.setdefault((r["action_item_id"], r["field"], r["item_index"]), []).append(
                 {"quote": r["quote"], "span_start": r["span_start"], "span_end": r["span_end"]}
             )
 
-        def field_of(key, value):
-            return {"value": value, "evidences": evs.get(key, [])}
+        def field_of(key, value, index=0):
+            return {"value": value, "evidences": evs.get(key + (index,), [])}
 
         mats = conn.execute(
             "SELECT name FROM material WHERE action_item_id=?", (first["id"],)
@@ -161,12 +168,15 @@ def load_items(conn, notice_ids=None):
             "SELECT description FROM prerequisite WHERE action_item_id=?", (first["id"],)
         ).fetchall()
 
-        # 办理入口：本通知全部行动项的去重集合
+        # 办理入口：本通知全部行动项的去重集合（首条保留原文依据）
         entries, seen = [], set()
         for r in rows:
             if r["entry_point"] and r["entry_point"] not in seen:
                 seen.add(r["entry_point"])
-                entries.append(field_of((first["id"], "entry_point"), r["entry_point"]))
+                entries.append(
+                    field_of((first["id"], "entry_point"), r["entry_point"])
+                    if not entries else {"value": r["entry_point"], "evidences": []}
+                )
 
         items.append({
             "notice_id": n["id"],
@@ -177,14 +187,14 @@ def load_items(conn, notice_ids=None):
             if first["audience"] else [],
             "tasks": [field_of((r["id"], "task"), r["task"]) for r in rows if r["task"]],
             "materials": [
-                field_of((first["id"], "materials"), m["name"]) if i == 0
-                else {"value": m["name"], "evidences": []}
+                field_of((first["id"], "materials"), m["name"], i)
                 for i, m in enumerate(mats)
             ],
             "deadline": field_of((first["id"], "deadline"), first["deadline"])
             if first["deadline"] else None,
             "prerequisites": [
-                {"value": p["description"], "evidences": []} for p in prereqs
+                field_of((first["id"], "prerequisite"), p["description"], i)
+                for i, p in enumerate(prereqs)
             ],
             "entry_points": entries,
         })
@@ -199,8 +209,8 @@ def detect_conflicts_sql(conn, notice_ids=None):
     conflict 表是「最近一次检测的快照」：每次运行先清空再写入，
     避免重复检测时累积过期记录。
     """
+    # 删旧插新放在同一事务内，避免并发下出现空窗（末尾统一 commit）
     conn.execute("DELETE FROM conflict")
-    conn.commit()
 
     where, where_a, args = "", "", []
     if notice_ids:
@@ -240,7 +250,6 @@ def detect_conflicts_sql(conn, notice_ids=None):
                 "INSERT INTO conflict(item_a, item_b, conflict_date, type) VALUES (?,?,?,?)",
                 (p["ia"], p["ib"], d, "同日截止"),
             )
-        conn.commit()
         conflicts.append({
             "type": "同日截止",
             "date": d,
@@ -273,6 +282,7 @@ def detect_conflicts_sql(conn, notice_ids=None):
                     "items": titles_on(d1) + titles_on(d2),
                     "advice": "两个截止日相隔很近，材料准备时间紧张",
                 })
+    conn.commit()
     return conflicts
 
 

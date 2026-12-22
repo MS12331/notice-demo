@@ -44,10 +44,12 @@ CREATE TABLE IF NOT EXISTS prerequisite (
 );
 
 -- 原文依据表：每个抽取字段的出处（quote + 全文起止位置，可回跳高亮）
+-- item_index 对应同字段多条结果中的序号（0 起），保证每条结果都能精确回跳
 CREATE TABLE IF NOT EXISTS evidence (
   id             INTEGER PRIMARY KEY AUTOINCREMENT,
   action_item_id INTEGER NOT NULL REFERENCES action_item(id) ON DELETE CASCADE,
-  field          TEXT    NOT NULL,   -- audience / task / materials / deadline / entry_point
+  field          TEXT    NOT NULL,   -- audience / task / materials / prerequisite / deadline / entry_point
+  item_index     INTEGER NOT NULL DEFAULT 0,
   quote          TEXT    NOT NULL,
   span_start     INTEGER NOT NULL,
   span_end       INTEGER NOT NULL

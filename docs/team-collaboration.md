@@ -30,8 +30,8 @@
   "audience":  [{"value": "全体在校本科生", "evidences": [{"quote": "…", "span_start": 0, "span_end": 7}]}],
   "tasks":     [{"value": "登录系统完成报名", "evidences": [...]}],
   "materials": [{"value": "项目计划书", "evidences": [...]}],
-  "deadline":  {"value": "2026-11-15 17:00", "evidences": [...]},
-  "prerequisites": [{"value": "…", "evidences": []}],
+  "deadline":  {"value": "2026-12-28 17:00", "evidences": [...]},
+  "prerequisites": [{"value": "…", "evidences": [...]}],
   "entry_points":  [{"value": "https://js.bupt.edu.cn", "evidences": [...]}]
 }
 ```
