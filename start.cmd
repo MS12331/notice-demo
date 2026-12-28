@@ -1,1 +1,70 @@
-QGVjaG8gb2ZmDQpjaGNwIDkzNiA+bnVsDQp0aXRsZSBub3RpY2UtZGVtbyDG9LavzKgNCmNkIC9kICIlfmRwMCINCg0KcmVtINPFz8jTwyBXaW5kb3dzIFB5dGhvbiBsYXVuY2hlcqOocHkgLTOjqaOsw7vT0NTy08MgUEFUSCDA77XEIHB5dGhvbg0Kc2V0ICJQWT1weXRob24iDQp3aGVyZSBweSA+bnVsIDI+JjEgJiYgc2V0ICJQWT1weSAtMyINCg0KZWNobyA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0NCmVjaG8gICBub3RpY2UtZGVtbyAgxvS2r8yoDQplY2hvICAg0KPUsM2o1qrQ0Lavz+7M4cihICsgvdjWubPlzbu87LLiDQplY2hvID09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQ0KZWNoby4NCmVjaG8gICBQeXRob246ICVQWSUNCmVjaG8uDQplY2hvICAgWzFdIM340rOw5iAgILTwsefR3cq+08OjqMHj0sDAtaOsbG9jYWxob3N0OjgwMDCjqQ0KZWNobyAgIFsyXSCx6teizKggICBTdHJlYW1saXSjrNbw19a2zrHq16LU3MbAsuK8rw0KZWNobyAgIFszXSDD/MHu0NAgICC2wcihIG5vdGljZXMvIMrks/axqLjmICsgSlNPTg0KZWNobyAgIFs0XSDX1LLiICAgICDUy9DQIHVuaXR0ZXN0ICsgyv2+3b/i19Sy4g0KZWNobyAgIFswXSDNy7P2DQplY2hvLg0Kc2V0IC9wICJDSE9JQ0U9x+vRodTxIFswLTRdOiAiDQoNCmlmICIlQ0hPSUNFJSI9PSIxIiBnb3RvIHdlYg0KaWYgIiVDSE9JQ0UlIj09IjIiIGdvdG8gcmV2aWV3DQppZiAiJUNIT0lDRSUiPT0iMyIgZ290byBjbGkNCmlmICIlQ0hPSUNFJSI9PSI0IiBnb3RvIHRlc3QNCmlmICIlQ0hPSUNFJSI9PSIwIiBnb3RvIGVuZA0KZWNoby4NCmVjaG8gzt7Qp9Gh1PGjrMfr1tjQwtTL0NChow0KZ290byBlbmQNCg0KOndlYg0KZWNoby4NCmVjaG8gxvS2r8340rOw5iAuLi4g5K/AwMb3tPK/qiBodHRwOi8vbG9jYWxob3N0OjgwMDANCiVQWSUgYXBwLnB5IDgwMDANCmdvdG8gZW5kDQoNCjpyZXZpZXcNCmVjaG8uDQolUFklIC1jICJpbXBvcnQgc3RyZWFtbGl0IiA+bnVsIDI+JjENCmlmIGVycm9ybGV2ZWwgMSAoDQogIGVjaG8gzrS87LLitb0gc3RyZWFtbGl0o6zPyLCy17CjqL32serXosyo0OjSqqOpOg0KICBlY2hvICAgJVBZJSAtbSBwaXAgaW5zdGFsbCBzdHJlYW1saXQNCiAgZWNoby4NCiAgcGF1c2UNCiAgZ290byBlbmQNCikNCmVjaG8gxvS2r7Hq16LMqCAuLi4g5K/AwMb3u+HX1LavtPK/qg0KJVBZJSAtbSBzdHJlYW1saXQgcnVuIHRvb2xzXHJldmlld19hcHAucHkNCmdvdG8gZW5kDQoNCjpjbGkNCmVjaG8uDQolUFklIG1haW4ucHkNCmdvdG8gZW5kDQoNCjp0ZXN0DQplY2hvLg0KZWNobyA9PT0gdW5pdHRlc3QgPT09DQolUFklIC1tIHVuaXR0ZXN0IGRpc2NvdmVyIHRlc3RzIC12DQplY2hvLg0KZWNobyA9PT0gyv2+3b/i19Sy4iA9PT0NCiVQWSUgZGIucHkNCmdvdG8gZW5kDQoNCjplbmQNCmVjaG8uDQpwYXVzZQ0K
+@echo off
+chcp 936 >nul
+title notice-demo 启动台
+cd /d "%~dp0"
+
+rem 优先用 Windows Python launcher（py -3），没有则用 PATH 里的 python
+set "PY=python"
+where py >nul 2>&1 && set "PY=py -3"
+
+echo ==========================================
+echo   notice-demo  启动台
+echo   校园通知行动项提取 + 截止冲突检测
+echo ==========================================
+echo.
+echo   Python: %PY%
+echo.
+echo   [1] 网页版   答辩演示用（零依赖，localhost:8000）
+echo   [2] 标注台   Streamlit，逐字段标注攒评测集
+echo   [3] 命令行   读取 notices/ 输出报告 + JSON
+echo   [4] 自测     运行 unittest + 数据库自测
+echo   [0] 退出
+echo.
+set /p "CHOICE=请选择 [0-4]: "
+
+if "%CHOICE%"=="1" goto web
+if "%CHOICE%"=="2" goto review
+if "%CHOICE%"=="3" goto cli
+if "%CHOICE%"=="4" goto test
+if "%CHOICE%"=="0" goto end
+echo.
+echo 无效选择，请重新运行。
+goto end
+
+:web
+echo.
+echo 启动网页版 ... 浏览器打开 http://localhost:8000
+%PY% app.py 8000
+goto end
+
+:review
+echo.
+%PY% -c "import streamlit" >nul 2>&1
+if errorlevel 1 (
+  echo 未检测到 streamlit，先安装（仅标注台需要）:
+  echo   %PY% -m pip install streamlit
+  echo.
+  pause
+  goto end
+)
+echo 启动标注台 ... 浏览器会自动打开
+%PY% -m streamlit run tools\review_app.py
+goto end
+
+:cli
+echo.
+%PY% main.py
+goto end
+
+:test
+echo.
+echo === unittest ===
+%PY% -m unittest discover tests -v
+echo.
+echo === 数据库自测 ===
+%PY% db.py
+goto end
+
+:end
+echo.
+pause

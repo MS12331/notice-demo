@@ -84,8 +84,10 @@
 **1. 克隆与启动**
 
 ```bash
-# 国内网络优先走 Gitee 主仓库（GitHub 为同内容镜像）
-git clone https://gitee.com/ms12331/notice-demo.git
+# GitHub 开源仓库（源码、结题报告与对话记录见 docs/ 目录）
+git clone https://github.com/MS12331/notice-demo.git
+# 国内网络也可走 Gitee 主仓库（内容同步）：
+# git clone https://gitee.com/ms12331/notice-demo.git
 cd notice-demo
 
 # 网页版（答辩演示用这个）：默认端口 8000
